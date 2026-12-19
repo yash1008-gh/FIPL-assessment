@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 index/
+.pytest_cache/
+solution/index_store/
+solution/_eval_preview/

@@ -1,3 +1,51 @@
+## Quick Start & Setup (Fresh Clone)
+
+This repository implements a **Hybrid Vectorless RAG** ERP support ticket assistant in [`solution/`](solution/README.md) with zero embeddings, zero vector databases, and zero Neo4j. It combines a 4-level hierarchical knowledge tree, 5 inverted attribute indexes, weighted Okapi BM25, a single structured LLM call (**Gemini `gemini-3.5-flash-lite`** primary with automatic **Groq `openai/gpt-oss-120b`** free-host fallback), deterministic R2/R3/R5/R7 guardrails, and pure-Python RBAC enforcement.
+
+### 1. Install dependencies (Python 3.10+)
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux / macOS:      source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Set `GEMINI_API_KEY` (primary: `gemini-3.5-flash-lite`) and optionally `GROQ_API_KEY` (automatic fallback: `openai/gpt-oss-120b`, free host) in `.env` (or `solution/.env`). Never commit `.env`.
+
+### 3. Run the required commands
+
+```bash
+# Build deterministic persisted KB indexes (run twice -> identical output; refuses practice_tickets.json)
+python -m solution index --tickets data/tickets/past_tickets.json
+
+# Predict on a JSONL file of tickets
+python -m solution predict --input my_tickets.jsonl --output predictions.jsonl
+
+# Evaluate on practice_tickets.json and generate submission/metrics.json
+# (Optional: add --pace-seconds 4.5 to stay under Gemini free-tier 15 RPM limit)
+python -m solution evaluate --gold data/tickets/practice_tickets.json --out submission/metrics.json
+
+# View one ticket with deterministic RBAC enforcement
+python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --role client
+python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --role developer --user dev_17 --assigned-to dev_17
+```
+
+### 4. Run tests & validation
+
+```bash
+python -m pytest solution/tests -v -o cache_dir=solution/.pytest_cache
+python validation/validate_submission.py --submission submission/
+```
+
+---
+
 # Intern Assignment: AI Support Ticket Assistant
 
 > ## Important: report writing rules
